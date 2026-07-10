@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>김민준 - Frontend Developer 이력서</title>
+  <meta name="description" content="프론트엔드 개발자 김민준의 웹 이력서 및 포트폴리오 사이트입니다.">
+
+  <!-- 모던한 타이포그래피를 위한 Inter 폰트 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Tailwind Play CDN (빌드 도구 없이 바로 사용) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // CDN 스크립트가 실행된 뒤에만 tailwind 전역 객체가 존재하므로 이 순서를 지켜야 함
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <!-- 다크모드 초기값을 main.js보다 먼저 적용해 테마 깜빡임(FOUC)을 방지 -->
+  <script>
+    (function () {
+      var savedTheme = localStorage.getItem('theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-white font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+
+  <a href="#main-content"
+     class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-full focus:bg-teal-600 focus:text-white">
+    본문 바로가기
+  </a>
+
+  <!-- 헤더: 네비게이션 + 개인정보 -->
+  <header class="fixed top-0 inset-x-0 z-40 border-b border-slate-200/70 bg-white/70 backdrop-blur-md dark:border-white/5 dark:bg-slate-950/70">
+    <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
+      <a href="#home" class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
+        김민준<span class="text-teal-600 dark:text-teal-400">.</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium whitespace-nowrap" aria-label="주요 내비게이션">
+        <a href="#home" class="nav-link rounded-full px-3 py-1.5 text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">홈</a>
+        <a href="#about" class="nav-link rounded-full px-3 py-1.5 text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">소개</a>
+        <a href="#skills" class="nav-link rounded-full px-3 py-1.5 text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">기술</a>
+        <a href="#experience" class="nav-link rounded-full px-3 py-1.5 text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">경력</a>
+        <a href="#projects" class="nav-link rounded-full px-3 py-1.5 text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">프로젝트</a>
+        <a href="#education" class="nav-link rounded-full px-3 py-1.5 text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">학력</a>
+        <a href="#contact" class="nav-link rounded-full px-3 py-1.5 text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">연락처</a>
+        <a href="#sns" class="nav-link rounded-full px-3 py-1.5 text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">SNS</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button id="dark-mode-toggle" type="button" aria-label="다크 모드 전환" aria-pressed="false"
+                class="rounded-full p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white">
+          <svg id="icon-sun" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5m0 15V21m8.485-8.485H21M3 12h1.5m14.106-6.106l-1.06 1.06M6.454 17.546l-1.06 1.06m0-13.212l1.06 1.06M17.546 17.546l1.06 1.06M12 8.25a3.75 3.75 0 100 7.5 3.75 3.75 0 000-7.5z" />
+          </svg>
+          <svg id="icon-moon" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.72 9.72 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 008.998-5.998z" />
+          </svg>
+        </button>
+
+        <a href="#contact" class="hidden sm:inline-flex items-center rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-teal-400 dark:text-slate-950 dark:hover:bg-teal-300">
+          Get in touch
+        </a>
+
+        <button id="mobile-menu-button" type="button" class="md:hidden rounded-full p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+                aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-menu">
+          <svg id="icon-hamburger" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
+          </svg>
+          <svg id="icon-close" class="hidden h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 모바일 메뉴 -->
+    <nav id="mobile-menu" class="hidden md:hidden space-y-1 border-t border-slate-200/70 bg-white/95 px-4 py-3 text-sm font-medium backdrop-blur-md dark:border-white/5 dark:bg-slate-950/95"
+         aria-label="모바일 내비게이션">
+      <a href="#home" class="nav-link block rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white">홈</a>
+      <a href="#about" class="nav-link block rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white">소개</a>
+      <a href="#skills" class="nav-link block rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white">기술</a>
+      <a href="#experience" class="nav-link block rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white">경력</a>
+      <a href="#projects" class="nav-link block rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white">프로젝트</a>
+      <a href="#education" class="nav-link block rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white">학력</a>
+      <a href="#contact" class="nav-link block rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white">연락처</a>
+      <a href="#sns" class="nav-link block rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white">SNS</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+
+    <!-- 히어로: 프로필 사진, 소개 -->
+    <section id="home" class="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 pt-16 text-center">
+      <!-- 배경 장식: 은은한 글로우 블롭 + 도트 그리드 + 코드 브래킷 모티프 -->
+      <div class="pointer-events-none absolute inset-0 -z-10">
+        <div class="bg-grid absolute inset-0"></div>
+        <div class="absolute left-1/2 top-[-12%] h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-teal-500/10 blur-[120px] dark:bg-teal-400/20"></div>
+        <span class="absolute -left-6 top-16 hidden select-none font-mono text-8xl font-bold text-teal-500/10 sm:block lg:text-9xl dark:text-teal-400/10" aria-hidden="true">&lt;/&gt;</span>
+      </div>
+
+      <span class="mb-7 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 px-4 py-1.5 text-xs font-medium text-slate-600 shadow-sm backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-slate-400">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+        새로운 기회를 찾고 있습니다
+      </span>
+
+      <img src="assets/img/profile.svg" alt="김민준 프로필 일러스트"
+           class="mb-7 h-28 w-28 rounded-2xl object-cover shadow-xl shadow-teal-500/25">
+
+
+      <h1 class="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-6xl dark:text-white">
+        김민준<span class="text-teal-500 dark:text-teal-400">.</span>
+      </h1>
+      <p class="mt-3 text-lg font-semibold text-teal-700 dark:text-teal-400">Frontend Developer</p>
+      <p class="mx-auto mt-5 max-w-xl text-balance text-base leading-relaxed text-slate-600 dark:text-slate-400">
+        사용자 경험을 최우선으로 생각하는 프론트엔드 개발자입니다. 꼼꼼한 코드와 꾸준한 학습으로 더 나은 서비스를 만듭니다.
+      </p>
+
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <a href="#contact"
+           class="rounded-full bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 transition-all hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-teal-400 dark:text-slate-950 dark:shadow-teal-400/25 dark:hover:bg-teal-300">
+          연락하기
+        </a>
+        <a href="#projects"
+           class="rounded-full border border-slate-300 px-6 py-2.5 text-sm font-semibold text-slate-700 transition-all hover:-translate-y-0.5 hover:border-slate-400 hover:bg-slate-50 dark:border-white/15 dark:text-slate-200 dark:hover:border-white/30 dark:hover:bg-white/5">
+          프로젝트 보기
+        </a>
+      </div>
+
+      <div class="mt-8 flex items-center gap-2">
+        <a href="mailto:minjun.kim@example.com" aria-label="이메일 보내기"
+           class="rounded-full p-2.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-teal-600 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-teal-400">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0-.83.67-1.5 1.5-1.5h16.5c.83 0 1.5.67 1.5 1.5v10.5c0 .83-.67 1.5-1.5 1.5H3.75c-.83 0-1.5-.67-1.5-1.5V6.75z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75l9.75 6.75 9.75-6.75" />
+          </svg>
+        </a>
+        <a href="https://github.com/example" target="_blank" rel="noopener noreferrer" aria-label="GitHub 프로필"
+           class="rounded-full p-2.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-teal-600 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-teal-400">
+          <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.57.1.78-.25.78-.55 0-.27-.01-1.16-.01-2.11-3.2.58-4.03-.78-4.29-1.5-.14-.36-.75-1.5-1.28-1.8-.44-.24-1.07-.83-.02-.84.99-.01 1.7.91 1.94 1.29 1.13 1.9 2.94 1.36 3.66 1.04.11-.82.44-1.36.8-1.67-2.78-.32-5.7-1.39-5.7-6.17 0-1.36.49-2.47 1.29-3.34-.13-.32-.56-1.6.12-3.33 0 0 1.05-.34 3.44 1.28a11.9 11.9 0 016.26 0c2.39-1.62 3.44-1.28 3.44-1.28.68 1.73.25 3.01.12 3.33.8.87 1.29 1.98 1.29 3.34 0 4.79-2.93 5.85-5.72 6.16.45.39.85 1.15.85 2.32 0 1.68-.02 3.03-.02 3.44 0 .3.21.66.79.55A11.53 11.53 0 0023.5 12c0-6.35-5.15-11.5-11.5-11.5z" />
+          </svg>
+        </a>
+        <a href="https://linkedin.com/in/example" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn 프로필"
+           class="rounded-full p-2.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-teal-600 dark:text-slate-500 dark:hover:bg-white/10 dark:hover:text-teal-400">
+          <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.61 0 4.28 2.38 4.28 5.47v6.27zM5.34 7.43a2.07 2.07 0 110-4.13 2.07 2.07 0 010 4.13zM7.12 20.45H3.56V9h3.56v11.45z" />
+          </svg>
+        </a>
+      </div>
+
+      <a href="#about" aria-label="아래로 스크롤" class="absolute bottom-8 animate-bounce text-slate-400 dark:text-slate-600">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+        </svg>
+      </a>
+    </section>
+
+    <!-- 소개 -->
+    <section id="about" class="reveal scroll-mt-20 border-t border-slate-200/70 px-6 py-24 dark:border-white/5 sm:py-28">
+      <div class="mx-auto max-w-5xl">
+        <div class="mb-10 flex flex-col gap-2">
+          <span class="text-xs font-semibold uppercase tracking-widest text-teal-700 dark:text-teal-400">About</span>
+          <h2 class="text-3xl font-extrabold tracking-tight sm:text-5xl">소개<span class="text-teal-500 dark:text-teal-400">.</span></h2>
+        </div>
+        <div class="grid gap-8 sm:grid-cols-[minmax(0,220px)_1fr] sm:items-center">
+          <img src="assets/img/profile.svg" alt="김민준 프로필 일러스트"
+               class="aspect-square w-full max-w-[220px] rounded-2xl object-cover">
+          <p class="max-w-2xl leading-relaxed text-slate-600 dark:text-slate-400">
+            3년 차 프론트엔드 개발자 김민준입니다. 사용자가 불편함 없이 서비스를 이용할 수 있도록 인터페이스를 세심하게 다듬는 것을 좋아하며,
+            팀원들과의 원활한 협업을 통해 안정적인 코드를 만드는 데 집중해왔습니다. 새로운 기술을 배우는 것을 즐기며,
+            배운 내용을 실제 프로젝트에 적용해보는 과정에서 성장하고 있습니다.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 기술 스택 -->
+    <section id="skills" class="reveal scroll-mt-20 border-t border-slate-200/70 px-6 py-24 dark:border-white/5 sm:py-28">
+      <div class="mx-auto max-w-5xl">
+        <div class="mb-10 flex flex-col gap-2">
+          <span class="text-xs font-semibold uppercase tracking-widest text-teal-700 dark:text-teal-400">Skills</span>
+          <h2 class="text-3xl font-extrabold tracking-tight sm:text-5xl">기술 스택<span class="text-teal-500 dark:text-teal-400">.</span></h2>
+        </div>
+
+        <h3 class="mb-4 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-500">Frontend</h3>
+        <div class="mb-10 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-semibold uppercase tracking-wide sm:text-base">
+          <span>HTML5</span><span class="text-teal-500/50" aria-hidden="true">/</span>
+          <span>CSS3</span><span class="text-teal-500/50" aria-hidden="true">/</span>
+          <span>JavaScript (ES6+)</span><span class="text-teal-500/50" aria-hidden="true">/</span>
+          <span>TailwindCSS</span><span class="text-teal-500/50" aria-hidden="true">/</span>
+          <span>React</span>
+        </div>
+
+        <h3 class="mb-4 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-500">Tools &amp; 협업</h3>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-semibold uppercase tracking-wide sm:text-base">
+          <span>Git / GitHub</span><span class="text-teal-500/50" aria-hidden="true">/</span>
+          <span>Figma</span><span class="text-teal-500/50" aria-hidden="true">/</span>
+          <span>VS Code</span><span class="text-teal-500/50" aria-hidden="true">/</span>
+          <span>Notion</span><span class="text-teal-500/50" aria-hidden="true">/</span>
+          <span>RESTful API</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 경력 -->
+    <section id="experience" class="reveal scroll-mt-20 border-t border-slate-200/70 px-6 py-24 dark:border-white/5 sm:py-28">
+      <div class="mx-auto max-w-5xl">
+        <div class="mb-10 flex flex-col gap-2">
+          <span class="text-xs font-semibold uppercase tracking-widest text-teal-700 dark:text-teal-400">Experience</span>
+          <h2 class="text-3xl font-extrabold tracking-tight sm:text-5xl">경력<span class="text-teal-500 dark:text-teal-400">.</span></h2>
+        </div>
+
+        <div class="max-w-3xl divide-y divide-slate-200/70 dark:divide-white/10">
+          <div class="grid gap-x-6 gap-y-2 py-7 first:pt-0 last:pb-0 sm:grid-cols-[140px_1fr] sm:items-baseline">
+            <span class="text-xs font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-400">2023.03 - 현재</span>
+            <div>
+              <h3 class="text-lg font-bold">ABC 소프트웨어 · 프론트엔드 개발자</h3>
+              <ul class="mt-3 list-disc space-y-1 pl-5 text-slate-600 dark:text-slate-400">
+                <li>사용자 대시보드 UI 개발 및 유지보수</li>
+                <li>공통 컴포넌트 재사용성 개선으로 신규 기능 개발 생산성 향상</li>
+                <li>반응형 웹 퍼블리싱 및 크로스 브라우저 대응</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid gap-x-6 gap-y-2 py-7 first:pt-0 last:pb-0 sm:grid-cols-[140px_1fr] sm:items-baseline">
+            <span class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-500">2022.07 - 2023.02</span>
+            <div>
+              <h3 class="text-lg font-bold">XYZ 스타트업 · 웹 퍼블리셔 (인턴)</h3>
+              <ul class="mt-3 list-disc space-y-1 pl-5 text-slate-600 dark:text-slate-400">
+                <li>랜딩 페이지 및 이벤트 페이지 마크업 제작</li>
+                <li>웹 접근성 가이드라인을 준수한 시맨틱 마크업 작성</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 프로젝트 (포트폴리오) -->
+    <section id="projects" class="reveal scroll-mt-20 border-t border-slate-200/70 px-6 py-24 dark:border-white/5 sm:py-28">
+      <div class="mx-auto max-w-5xl">
+        <div class="mb-10 flex flex-col gap-2">
+          <span class="text-xs font-semibold uppercase tracking-widest text-teal-700 dark:text-teal-400">Projects</span>
+          <h2 class="text-3xl font-extrabold tracking-tight sm:text-5xl">프로젝트<span class="text-teal-500 dark:text-teal-400">.</span></h2>
+        </div>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+          <div class="card-hover overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.03]">
+            <img src="assets/img/project-todo.jpg" alt="할 일 관리 앱 썸네일" class="h-40 w-full object-cover">
+            <div class="p-5">
+              <h3 class="font-bold">할 일 관리 앱</h3>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Vanilla JS와 LocalStorage로 구현한 할 일 관리 웹 애플리케이션</p>
+            </div>
+          </div>
+
+          <div class="card-hover overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.03]">
+            <img src="assets/img/project-weather.jpg" alt="날씨 정보 대시보드 썸네일" class="h-40 w-full object-cover">
+            <div class="p-5">
+              <h3 class="font-bold">날씨 정보 대시보드</h3>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">외부 오픈 API를 연동한 실시간 날씨 정보 조회 서비스</p>
+            </div>
+          </div>
+
+          <div class="card-hover overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-white/10 dark:bg-white/[0.03]">
+            <img src="assets/img/project-portfolio.jpg" alt="반응형 포트폴리오 사이트 썸네일" class="h-40 w-full object-cover">
+            <div class="p-5">
+              <h3 class="font-bold">반응형 포트폴리오 사이트</h3>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">TailwindCSS 기반으로 제작한 반응형 개인 이력서 사이트 (현재 사이트)</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 학력 -->
+    <section id="education" class="reveal scroll-mt-20 border-t border-slate-200/70 px-6 py-24 dark:border-white/5 sm:py-28">
+      <div class="mx-auto max-w-5xl">
+        <div class="mb-10 flex flex-col gap-2">
+          <span class="text-xs font-semibold uppercase tracking-widest text-teal-700 dark:text-teal-400">Education</span>
+          <h2 class="text-3xl font-extrabold tracking-tight sm:text-5xl">학력<span class="text-teal-500 dark:text-teal-400">.</span></h2>
+        </div>
+        <div class="max-w-3xl divide-y divide-slate-200/70 dark:divide-white/10">
+          <div class="grid gap-x-6 gap-y-2 py-7 first:pt-0 last:pb-0 sm:grid-cols-[140px_1fr] sm:items-baseline">
+            <span class="text-xs font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-400">2019.03 - 2023.02</span>
+            <div>
+              <h3 class="text-lg font-bold">한국대학교 컴퓨터공학과</h3>
+              <p class="mt-2 text-slate-600 dark:text-slate-400">학사 졸업</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 연락처 -->
+    <section id="contact" class="reveal scroll-mt-20 border-t border-slate-200/70 px-6 py-24 dark:border-white/5 sm:py-28">
+      <div class="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 px-6 py-16 text-center dark:border-white/10 dark:bg-white/[0.03]">
+        <div class="pointer-events-none absolute inset-0 -z-10">
+          <div class="absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-500/10 blur-[100px] dark:bg-teal-400/20"></div>
+        </div>
+        <span class="text-xs font-semibold uppercase tracking-widest text-teal-700 dark:text-teal-400">Contact</span>
+        <h2 class="mt-2 text-3xl font-extrabold tracking-tight sm:text-5xl">함께 일해요<span class="text-teal-500 dark:text-teal-400">.</span></h2>
+        <p class="mx-auto mt-4 max-w-md text-balance text-slate-600 dark:text-slate-400">
+          궁금하신 점이나 함께 일할 기회가 있다면 언제든 편하게 연락 주세요.
+        </p>
+        <a href="mailto:minjun.kim@example.com"
+           class="mt-7 inline-flex items-center gap-2 rounded-full bg-slate-900 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 transition-all hover:-translate-y-0.5 hover:bg-slate-800 dark:bg-teal-400 dark:text-slate-950 dark:shadow-teal-400/25 dark:hover:bg-teal-300">
+          minjun.kim@example.com
+        </a>
+      </div>
+    </section>
+
+    <!-- SNS -->
+    <section id="sns" class="reveal scroll-mt-20 border-t border-slate-200/70 px-6 py-24 text-center dark:border-white/5 sm:py-28">
+      <div class="mx-auto max-w-3xl">
+        <span class="text-xs font-semibold uppercase tracking-widest text-teal-700 dark:text-teal-400">SNS</span>
+        <h2 class="mt-2 mb-8 text-3xl font-extrabold tracking-tight sm:text-5xl">SNS<span class="text-teal-500 dark:text-teal-400">.</span></h2>
+        <div class="flex items-center justify-center gap-3">
+          <a href="https://github.com/example" target="_blank" rel="noopener noreferrer" aria-label="GitHub 프로필"
+             class="card-hover rounded-full border border-slate-200 bg-white p-3 text-slate-500 transition-colors hover:text-teal-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:text-teal-400">
+            <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.29 9.4 7.86 10.93.57.1.78-.25.78-.55 0-.27-.01-1.16-.01-2.11-3.2.58-4.03-.78-4.29-1.5-.14-.36-.75-1.5-1.28-1.8-.44-.24-1.07-.83-.02-.84.99-.01 1.7.91 1.94 1.29 1.13 1.9 2.94 1.36 3.66 1.04.11-.82.44-1.36.8-1.67-2.78-.32-5.7-1.39-5.7-6.17 0-1.36.49-2.47 1.29-3.34-.13-.32-.56-1.6.12-3.33 0 0 1.05-.34 3.44 1.28a11.9 11.9 0 016.26 0c2.39-1.62 3.44-1.28 3.44-1.28.68 1.73.25 3.01.12 3.33.8.87 1.29 1.98 1.29 3.34 0 4.79-2.93 5.85-5.72 6.16.45.39.85 1.15.85 2.32 0 1.68-.02 3.03-.02 3.44 0 .3.21.66.79.55A11.53 11.53 0 0023.5 12c0-6.35-5.15-11.5-11.5-11.5z" />
+            </svg>
+          </a>
+          <a href="https://linkedin.com/in/example" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn 프로필"
+             class="card-hover rounded-full border border-slate-200 bg-white p-3 text-slate-500 transition-colors hover:text-teal-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-400 dark:hover:text-teal-400">
+            <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.61 0 4.28 2.38 4.28 5.47v6.27zM5.34 7.43a2.07 2.07 0 110-4.13 2.07 2.07 0 010 4.13zM7.12 20.45H3.56V9h3.56v11.45z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-200/70 px-6 py-10 text-center text-sm text-slate-500 dark:border-white/5 dark:text-slate-500">
+    <button id="back-to-top" type="button" aria-label="맨 위로 이동"
+            class="mb-4 rounded-full px-4 py-1.5 font-medium text-teal-700 transition-colors hover:bg-teal-50 dark:text-teal-400 dark:hover:bg-teal-500/10">
+      맨 위로 ↑
+    </button>
+    <p>&copy; 2026 김민준. All rights reserved.</p>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>

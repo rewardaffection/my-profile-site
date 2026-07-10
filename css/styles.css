@@ -1,0 +1,77 @@
+/* Tailwind Play CDN은 빌드 파이프라인이 없으므로 @apply, @tailwind 등의 지시어를 사용할 수 없다.
+   여기에는 Tailwind 유틸리티만으로는 표현할 수 없는 스타일만 순수 CSS로 작성한다. */
+
+/* 섹션 등장 애니메이션 기본/활성 상태 */
+.reveal {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 모션을 최소화하고 싶은 사용자를 위한 대응 */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transition: none;
+  }
+}
+
+/* 커스텀 스크롤바 (Webkit 기반 브라우저) */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgb(153 246 228);
+  border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background-color: rgb(15 118 110);
+}
+
+/* 커스텀 스크롤바 (Firefox) */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(153 246 228) transparent;
+}
+
+html.dark {
+  scrollbar-color: rgb(15 118 110) transparent;
+}
+
+/* 텍스트 선택 색상 */
+::selection {
+  background-color: rgb(20 184 166);
+  color: #ffffff;
+}
+
+/* 도트 그리드 배경 패턴 (히어로 섹션 배경 장식) */
+.bg-grid {
+  background-image: radial-gradient(circle, rgb(0 0 0 / 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 60% 50% at 50% 0%, black 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 0%, black 40%, transparent 100%);
+}
+
+html.dark .bg-grid {
+  background-image: radial-gradient(circle, rgb(255 255 255 / 0.08) 1px, transparent 1px);
+}
+
+/* 카드 호버 시 은은한 accent 글로우 효과 (Tailwind 유틸리티만으로는 표현이 번거로워 별도 정의) */
+.card-hover {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 40px -12px rgb(20 184 166 / 0.35);
+}
