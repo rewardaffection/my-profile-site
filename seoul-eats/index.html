@@ -179,11 +179,14 @@
 
   /* ── 본문 배치 ───────────────────────────────────────────── */
   main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%}
-  #mapwrap{position:relative;isolation:isolate;z-index:0;order:1;flex:0 0 auto;height:clamp(180px,22.5dvh,340px);background:var(--paper);border-bottom:1px solid var(--line);overflow:hidden}
+  #mapwrap{position:relative;isolation:isolate;z-index:0;order:1;flex:0 0 auto;height:clamp(180px,22.5dvh,340px);background:var(--paper);border-bottom:1px solid var(--line);overflow:hidden;overscroll-behavior:contain}
   body.maplarge #mapwrap{height:clamp(320px,62dvh,640px)}
-  #map{position:absolute;inset:0;width:100%;height:100%}
+  #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+  /* 지도 안쪽은 브라우저 스크롤·줌 제스처에 뺏기지 않고 지도 드래그·핀치줌만 받는다 */
+  #map *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #map .naver-map-logo{filter:none}
-  #fallback{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #fallback{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+  #fallback[hidden]{display:none}
   /* 지도 준비 전 빈 회색 박스 대신 스켈레톤 안내 */
   .mapskel{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--paper);color:var(--muted);font-size:13.5px;font-weight:700;transition:opacity .25s}
   .mapskel.done{opacity:0;pointer-events:none}
@@ -209,7 +212,7 @@
     display:flex;align-items:center;gap:8px;
     background:var(--card);border:1.5px solid var(--line);border-radius:999px;
     padding:8px 13px;font-size:13.5px;font-weight:700;color:var(--ink2);box-shadow:var(--shadow-sm);
-    max-width:calc(100% - 76px);
+    max-width:calc(100% - 76px);pointer-events:none;
   }
   .maphint b{color:var(--blue);font-variant-numeric:tabular-nums}
   .maphint .dotc{width:9px;height:9px;border-radius:50%;background:var(--pin);flex:0 0 auto}
@@ -1052,7 +1055,7 @@
   });
 
   /* ── 4. 지도 ─────────────────────────────────────────────── */
-  var MAP = { ok: false, map: null, marks: [], sel: null, ready: false, fallback: false, cell: 64 };
+  var MAP = { ok: false, map: null, marks: [], pool: [], hits: [], sel: null, ready: false, fallback: false, cell: 64, dragging: false, drawTimer: null };
 
   function cbBounds(b) {
     return new naver.maps.LatLngBounds(
@@ -1141,8 +1144,11 @@
             MAP.ok = true;  MAP.ready = true;
             hideSkeleton();
             perf.mapInit = Math.round(performance.now() - started);
-            naver.maps.Event.addListener(map, 'idle', drawClusters);
-              drawClusters();
+            // 드래그 중에는 다시 그리지 않고, 드래그가 끝난 뒤(idle·dragend)에 한 번만 모아서 그린다
+            naver.maps.Event.addListener(map, 'dragstart', function () { MAP.dragging = true; });
+            naver.maps.Event.addListener(map, 'dragend', function () { MAP.dragging = false; scheduleDraw(30); });
+            naver.maps.Event.addListener(map, 'idle', function () { scheduleDraw(60); });
+            drawClusters();
             if (pendingOpen) { openSheet(pendingOpen, true); pendingOpen = null; }
             return;
           }
@@ -1185,8 +1191,53 @@
   }
 
   function clearMapMarkers() {
-    for (var i = 0; i < MAP.marks.length; i++) { try { MAP.marks[i].setMap(null); } catch (e) {} }
+    for (var i = 0; i < MAP.pool.length; i++) { try { if (MAP.pool[i].getMap()) MAP.pool[i].setMap(null); } catch (e) {} }
     MAP.marks = [];
+  }
+
+  // 한 번 만든 마커를 풀(pool)에 담아 두고 다음 그리기에 다시 쓴다(매번 DOM 마커를 새로 만들지 않는다)
+  function realizeMarkers(specs) {
+    var map = MAP.map;
+    var mk = [];
+    for (var i = 0; i < specs.length; i++) {
+      var sp = specs[i];
+      var m = MAP.pool[i];
+      if (!m) {
+        m = new naver.maps.Marker({
+          position: new naver.maps.LatLng(sp.lat, sp.lng),
+          map: map,
+          icon: sp.icon,
+          zIndex: sp.zIndex
+        });
+        (function (mkRef) {
+          naver.maps.Event.addListener(mkRef, 'click', function () {
+            var k = mkRef.get('kind');
+            if (k === 'cluster') {
+              MAP.map.morph(new naver.maps.LatLng(mkRef.get('hlat'), mkRef.get('hlng')), Math.min(19, MAP.map.getZoom() + 2));
+            } else if (k === 'place') {
+              openSheet(mkRef.get('pid'), true);
+            }
+          });
+        })(m);
+        MAP.pool.push(m);
+      } else {
+        m.setPosition(new naver.maps.LatLng(sp.lat, sp.lng));
+        m.setIcon(sp.icon);
+        m.setZIndex(sp.zIndex);
+        if (m.getMap() !== map) m.setMap(map);
+      }
+      m.set('kind', sp.kind);
+      if (sp.kind === 'cluster') {
+        m.set('count', sp.count); m.set('hlat', sp.hlat); m.set('hlng', sp.hlng);
+      } else {
+        m.set('pid', sp.pid);
+      }
+      mk.push(m);
+    }
+    for (var j = specs.length; j < MAP.pool.length; j++) {
+      if (MAP.pool[j].getMap()) MAP.pool[j].setMap(null);
+    }
+    return mk;
   }
 
   function clusterIcon(count, z) {
@@ -1217,6 +1268,7 @@
 
   function drawClusters() {
     if (!MAP.ok) return;
+    if (MAP.dragging) { scheduleDraw(60); return; }
     var t = performance.now();
     var map = MAP.map;
     var z = map.getZoom();
@@ -1245,8 +1297,8 @@
       cell = Math.round(cell * 1.35);
     } while (true);
 
-    clearMapMarkers();
-    var mk = [];
+    clearTimeout(MAP.drawTimer); MAP.drawTimer = null;
+    var specs = [];
     var hits = [];
 
     // 겹친 클러스터를 살짝 밀어 글자가 서로 가리지 않게 한다
@@ -1317,36 +1369,18 @@
     items.forEach(function (b) {
       var ll = offsetToLatLng(b.dx, b.dy, z, cp, W, H);
       var lat = ll[0], lng = ll[1];
-      var m = new naver.maps.Marker({
-        position: new naver.maps.LatLng(lat, lng),
-        map: map,
-        icon: clusterIcon(b.n, z),
-        zIndex: 100 + Math.min(b.n, 90)
-      });
-      m.set('kind', 'cluster');
-      m.set('count', b.n);
-      naver.maps.Event.addListener(m, 'click', function () {
-        map.morph(new naver.maps.LatLng(lat, lng), Math.min(19, z + 2));
-      });
+      specs.push({ lat: lat, lng: lng, icon: clusterIcon(b.n, z), zIndex: 100 + Math.min(b.n, 90),
+                   kind: 'cluster', count: b.n, hlat: lat, hlng: lng });
       hits.push({ x: b.dx, y: b.dy, r: b.r + 6, kind: 'cluster', lat: lat, lng: lng });
-      mk.push(m);
     });
     buckets.forEach(function (b) {
       if (b.n !== 1) return;
       var p = b.one;
       var ic = singleIcon(p, z);
-      var m = new naver.maps.Marker({
-        position: new naver.maps.LatLng(p.y, p.x),
-        map: map,
-        icon: ic,
-        zIndex: 10
-      });
-      m.set('kind', 'place');
-      m.set('pid', p.i);
-      naver.maps.Event.addListener(m, 'click', function () { openSheet(p.i, true); });
+      specs.push({ lat: p.y, lng: p.x, icon: ic, zIndex: 10, kind: 'place', pid: p.i });
       hits.push({ x: b.dx, y: b.dy, kind: 'place', pid: p.i, w: ic.size.width, h: ic.size.height });
-      mk.push(m);
     });
+    var mk = realizeMarkers(specs);
     MAP.marks = mk;
     MAP.hits = hits;
     MAP.hitsZoom = z;
@@ -1358,8 +1392,20 @@
     highlightSelected();
   }
 
+  // 드래그 중에는 다시 그리지 않고, 잠깐 모았다가 한 번만 다시 그린다
+  function scheduleDraw(delay) {
+    if (!MAP.ok) return;
+    if (MAP.dragging) return;
+    clearTimeout(MAP.drawTimer);
+    MAP.drawTimer = setTimeout(function () {
+      MAP.drawTimer = null;
+      if (MAP.dragging) return;
+      drawClusters();
+    }, delay == null ? 60 : delay);
+  }
+
   function renderMarkers() {
-    if (MAP.ok) { clearTimeout(renderMarkers._t); renderMarkers._t = setTimeout(drawClusters, 20); }
+    if (MAP.ok) scheduleDraw(20);
     else if (MAP.fallback) drawFallback();
   }
 
@@ -1387,10 +1433,17 @@
   (function bindMarkerHits() {
     // 네이버 지도는 지도 캔버스를 #mapwrap 안, #map 옆에 붙인다. 그래서 #mapwrap 에서 받는다.
     var el = document.getElementById('mapwrap');
-    var down = null;
-    el.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; }, true);
+    var down = null, moved = false;
+    el.addEventListener('pointerdown', function (e) { down = { x: e.clientX, y: e.clientY }; moved = false; }, true);
+    el.addEventListener('pointermove', function (e) {
+      if (!down || moved) return;
+      if (Math.sqrt(Math.pow(e.clientX - down.x, 2) + Math.pow(e.clientY - down.y, 2)) > 9) moved = true;
+    }, true);
+    el.addEventListener('pointercancel', function () { down = null; moved = true; }, true);
     el.addEventListener('click', function (e) {
       if (!MAP.ok || !MAP.hits || !MAP.hits.length) return;
+      // 지도를 끌었으면(드래그·핀치) 마커 클릭으로 보지 않는다
+      if (moved) return;
       if (down && Math.sqrt(Math.pow(e.clientX - down.x, 2) + Math.pow(e.clientY - down.y, 2)) > 9) return;
       var box = document.getElementById('map').getBoundingClientRect();
       var x = e.clientX - box.left, y = e.clientY - box.top;
@@ -1435,7 +1488,7 @@
       if (cur.width === w && cur.height === h) return;
       if (MAP.map.setSize) MAP.map.setSize(new naver.maps.Size(w, h));
       MAP.map.refresh();
-      setTimeout(drawClusters, 80);
+      scheduleDraw(80);
     } catch (e) { /* 크기 갱신 실패는 치명적이지 않다 */ }
   }
   var sizeTimer = null;
